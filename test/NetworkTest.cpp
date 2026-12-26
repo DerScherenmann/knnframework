@@ -1,6 +1,7 @@
 //
 // Created by Robert Nickel on 1/8/23.
 //
+#include <cstdio>
 #include "gtest/gtest.h"
 #include "../include/mathhelper.h"
 #include "../include/network.h"
@@ -80,6 +81,24 @@ TEST_F(NetworkTestSuite, TestTrainingOnce) {
     std::cout << "Error: " << testNetwork->getError() << std::endl;
 
     ASSERT_GE(0.3,testNetwork->getError());
+}
+
+TEST_F(NetworkTestSuite, TestSaveAndLoad) {
+    testNetwork->train(trainingPairs, 0.5, 0.5, 5000);
+    f_vec input = {1.0f, 0.0f};
+    f_vec expected = testNetwork->predict(input);
+
+    std::string tmpPath = "/tmp/knn_test_saveload.txt";
+    ASSERT_EQ(0, testNetwork->save(tmpPath));
+
+    std::vector<std::pair<int,int>> otherSizes = {{1, Neuron::SIGMOID}, {1, Neuron::SIGMOID}};
+    Network loaded(otherSizes);
+    ASSERT_EQ(0, loaded.load(tmpPath));
+    f_vec actual = loaded.predict(input);
+    std::remove(tmpPath.c_str());
+
+    ASSERT_EQ(expected.size(), actual.size());
+    ASSERT_NEAR(expected[0], actual[0], 1e-4f);
 }
 
 TEST_F(NetworkTestSuite, TestFeedForward) {

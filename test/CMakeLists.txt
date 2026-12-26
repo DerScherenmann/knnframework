@@ -3,7 +3,7 @@ add_subdirectory(lib/googletest)
 include_directories(${gtest_SOURCE_DIR}/include ${gtest_SOURCE_DIR})
 
 # adding the Google_Tests_run target
-add_executable(Google_Tests_run NeuronTest.cpp NetworkTest.cpp ProjectTest.cpp NetworkTest.cpp ../lib/network.cpp)
+add_executable(Google_Tests_run NeuronTest.cpp NetworkTest.cpp ProjectTest.cpp)
 
 configure_file(../t10k-images.idx3-ubyte t10k-images.idx3-ubyte COPYONLY)
 configure_file(../t10k-labels.idx1-ubyte t10k-labels.idx1-ubyte COPYONLY)

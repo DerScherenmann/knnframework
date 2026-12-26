@@ -23,6 +23,9 @@ float Neuron::act(float x){
 	if(m_activationFunction == SIGMOID){
 		x = math.sigmoid(x);
 	}
+	if(m_activationFunction == RELU){
+		x = x > 0.0f ? x : 0.0f;
+	}
 	return x;
 }
 
@@ -33,6 +36,9 @@ float Neuron::actPrime(float x){
 	}
 	if(m_activationFunction == SIGMOID){
 		x = math.sigmoidPrime(x);
+	}
+	if(m_activationFunction == RELU){
+		x = x > 0.0f ? 1.0f : 0.0f;
 	}
 
 	return x;
