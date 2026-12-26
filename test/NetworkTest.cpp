@@ -11,7 +11,7 @@ protected:
     typedef std::vector<float> f_vec;
     virtual void SetUp() {
         networkSizes.emplace_back(2,Neuron::SIGMOID);
-        networkSizes.emplace_back(2,Neuron::SIGMOID);
+        networkSizes.emplace_back(4,Neuron::SIGMOID);
         networkSizes.emplace_back(1,Neuron::SIGMOID);
         testNetwork = new Network(networkSizes);
 
@@ -41,15 +41,6 @@ protected:
         trainingInputs.push_back(1);
         correctOuputs.push_back(0);
         trainingPairs.emplace_back(trainingInputs,correctOuputs);
-
-        // Populate training pair vector
-        for(int i = 0;i < 10000;i++){
-            trainingPairs.push_back(trainingPairs[0]);
-            trainingPairs.push_back(trainingPairs[1]);
-            trainingPairs.push_back(trainingPairs[2]);
-            trainingPairs.push_back(trainingPairs[3]);
-/*            trainingPairs.insert(trainingPairs.end(),trainingPairs.begin(),trainingPairs.begin()+4);*/
-        }
     }
     virtual void TearDown() {
         networkSizes.clear();
@@ -69,9 +60,9 @@ protected:
 TEST_F(NetworkTestSuite, TestTraining) {
     std::cout << "Testing Network::train()" << std::endl;
 
-    float learningRate = 0.4;
-    float momentum = 0.7;
-    testNetwork->train(trainingPairs,learningRate,momentum,100);
+    float learningRate = 0.5;
+    float momentum = 0.5;
+    testNetwork->train(trainingPairs,learningRate,momentum,5000);
 
     ASSERT_GE(0.3,testNetwork->getError());
 }
@@ -79,41 +70,22 @@ TEST_F(NetworkTestSuite, TestTraining) {
 TEST_F(NetworkTestSuite, TestTrainingOnce) {
     std::cout << "Testing Network::train_once()" << std::endl;
 
-    // This should do the same as Network::train but with a different function used as api for my Convolutional Network Project
-    // this emulates epochs
-    float lastError = 0;
-    float learningRate = 0.05;
-    float momentum = 0.3;
+    float learningRate = 0.5;
+    float momentum = 0.5;
     for(int i = 0;i < 5000;i++){
-        // For all training images
         for(std::pair<f_vec,f_vec> &trainingPair:trainingPairs){
             testNetwork->train_once(trainingPair,learningRate,momentum);
-            if(testNetwork->getError() >= lastError){
-                if(momentum < 1){
-                    momentum += 0.05;
-                }
-                if(learningRate < 1){
-                    learningRate += 0.05;
-                }
-            }
-            if(testNetwork->getError() < lastError+learningRate){
-                if(momentum > 0.3){
-                    momentum -= 0.05;
-                }
-                if(learningRate > 0.05){
-                    learningRate -= 0.05;
-                }
-            }
         }
-        lastError = testNetwork->getError();
-        // For debug purposes
-        std::cout << "Error: " << lastError << std::endl;
     }
+    std::cout << "Error: " << testNetwork->getError() << std::endl;
 
     ASSERT_GE(0.3,testNetwork->getError());
 }
 
 TEST_F(NetworkTestSuite, TestFeedForward) {
+    // Train first since each TEST_F gets a fresh untrained Network
+    testNetwork->train(trainingPairs, 0.5, 0.5, 5000);
+
     // Set threshold for test
     float threshold = 0.3;
     // Run feed forward test for all training pairs

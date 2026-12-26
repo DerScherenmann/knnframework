@@ -176,7 +176,7 @@ protected:
     }
 };
 
-TEST_F(ProjectTestSuite,TestTraining){
+TEST_F(ProjectTestSuite,TestTrainingAndPrediction){
     testProjectNetwork = new Network(layers);
 
     std::cout << "Starting training..." << std::endl;
@@ -186,11 +186,9 @@ TEST_F(ProjectTestSuite,TestTraining){
     int numImages = 1000;
 
     std::vector<std::pair<std::vector<float>, std::vector<float>>> trainingData;
-    //lets use 100 images
     trainingData.resize(numImages);
     for (int i = 0; i < numImages; i++) {
         //0-255 to 0-1
-        //float value = images[i][j] / 255;
         for (int j = 0; j < images[i].size(); j++) {
             images[i][j] = images[i][j] / 255;
         }
@@ -209,19 +207,16 @@ TEST_F(ProjectTestSuite,TestTraining){
     }
 
     testProjectNetwork->train(trainingData,0.05,0.4,100);
-}
 
-TEST_F(ProjectTestSuite,TestOutputPrediction){
     int wrongAnswers = 0;
     for(int i = 0;i < testimages.size();i++){
+        for (int j = 0; j < testimages[i].size(); j++) {
+            testimages[i][j] = testimages[i][j] / 255;
+        }
         std::vector<float> predOutputValues = testProjectNetwork->predict(testimages[i]);
         int predIndex = testProjectNetwork->highestPred(predOutputValues);
         if(predIndex != (int) testlabels[i]){
             wrongAnswers++;
-            /*for(float f:predOutputValues){
-                std::cout << f << ",";
-            }
-            std::cout << std::endl;*/
         }
     }
     std::cout << "Error: " << (float) wrongAnswers/10000 << std::endl;
@@ -238,6 +233,7 @@ TEST_F(ProjectTestSuite,TestOutputPrediction){
     std::cout << "Prediction: " << index << " confidence: " << outputValues[index] << std::endl;
 
     outputValues.clear();
+    delete testProjectNetwork;
 
     ASSERT_GT(0.2,(float) wrongAnswers/10000);
 }

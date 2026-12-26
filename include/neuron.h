@@ -16,7 +16,7 @@ class Neuron {
          * @param activationFunction enum m_activation function for this neuron
          */
         Neuron(float activation,int type,int activationFunction) : m_activation(activation), m_neuronType(type), m_activationFunction(activationFunction){
-            if (type == BIAS) activation = 1;
+            if (type == BIAS) m_activation = 1;
         };
         ~Neuron(){
         }
